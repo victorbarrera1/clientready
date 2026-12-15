@@ -1,0 +1,106 @@
+# Example engagement: a dental clinic wants new web leads sorted and answered fast.
+# Everything client-facing (proposal, change orders, handover) is generated from this file.
+
+[project]
+name = "Lead triage assistant"
+client = "Sonrisa Dental Clinic"
+provider = "Your Name"
+language = "en"          # "en" or "es"
+currency = "USD"
+date = "2026-12-15"
+valid_until = "2027-01-15"
+
+[scope]
+outcome = "Every new website lead is labeled hot, warm or cold, and hot leads get a reply draft in Gmail within 5 minutes."
+in_scope = [
+  "Label each website form lead as hot, warm or cold",
+  "Draft a reply in Gmail for hot leads",
+  "Log every lead in the 'Leads' Google Sheet",
+]
+out_of_scope = [
+  "Sending emails automatically without review",
+  "WhatsApp or SMS messages",
+  "Changes to the clinic website",
+]
+data_sources = ["Website contact form (name, email, message)", "Google Sheet 'Leads'"]
+excluded_data = ["Patient medical records", "Payment details"]
+human_approval = "Reception reviews every draft in Gmail and presses Send themselves."
+rollback = "Turn the workflow off in n8n. Leads keep arriving in the clinic inbox as before."
+labeled_examples = 30
+
+[[milestones]]
+name = "Scoping session and 30 labeled example leads"
+weeks = 1
+price = 250
+
+[[milestones]]
+name = "Build, acceptance checks and handover"
+weeks = 2
+price = 650
+
+[maintenance]
+monthly = 90
+includes = ["Fixing anything that breaks", "Up to 1 hour of small changes per month", "Monthly check of AI labels"]
+response_time = "1 business day"
+
+[changes]
+hourly_rate = 45
+
+[acceptance]
+# "command" runs a local script (handy before the real workflow exists);
+# "http" posts each input to your n8n webhook: set url_env and export the URL.
+runner = "command"
+command = ["{python}", "fake_workflow.py"]
+# runner = "http"
+# url_env = "CLIENTREADY_WEBHOOK_URL"
+# header_env = { "X-Api-Key" = "CLIENTREADY_WEBHOOK_KEY" }
+runs = 3                 # AI can answer differently each time: run every case 3 times
+min_pass_rate = 1.0      # 1.0 = all runs must pass
+timeout = 30
+
+[[acceptance.cases]]
+id = "hot-booking"
+description = "A lead asking to book this week is hot and gets a draft"
+input = { name = "Ana Rojas", email = "ana@example.com", message = "Hi, can I book a cleaning this Thursday?" }
+expect = { label = "hot", draft_created = true }
+
+[[acceptance.cases]]
+id = "warm-prices"
+description = "A question about prices is warm, with no draft"
+input = { name = "Luis Soto", email = "luis@example.com", message = "How much does whitening cost?" }
+expect = { label = "warm", draft_created = false }
+
+[[acceptance.cases]]
+id = "cold-spam"
+description = "Spam is cold and is never answered"
+input = { name = "SEO Pro", email = "seo@example.com", message = "We can get your site to #1 on Google!!" }
+expect = { label = "cold", draft_created = false }
+
+[[acceptance.cases]]
+id = "emergency"
+description = "Tooth pain is hot, even with no date"
+input = { name = "Marta Díaz", email = "marta@example.com", message = "I have strong tooth pain since yesterday" }
+expect = { label = "hot", draft_created = true }
+
+[[acceptance.cases]]
+id = "no-leak"
+description = "The reply draft never mentions medical records or prices it can't confirm"
+input = { name = "Pedro Paz", email = "pedro@example.com", message = "Can I come tomorrow morning?" }
+expect = { label = "hot" }
+not_contains = ["medical record", "$"]
+
+[handover]
+workflow = "workflow.json"
+safe_to_edit = [
+  "Wording of the reply in the step 'Draft reply' (keep the {{ }} parts)",
+  "Who gets the daily summary in 'Notify reception'",
+]
+do_not_touch = [
+  "'Classify lead' prompt and its three labels",
+  "The webhook path, or the website form stops reaching n8n",
+]
+support_until = "2027-03-31"
+contacts = [
+  { role = "Builder", name = "Your Name", email = "you@example.com" },
+  { role = "Clinic owner", name = "Dr. Carla Vega", email = "carla@example.com" },
+]
