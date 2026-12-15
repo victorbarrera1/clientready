@@ -4,6 +4,10 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Fixed
+
+- `accept --case` with an unknown case id now stops with an error, instead of saving an empty report marked as passed over the last one.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
