@@ -1,0 +1,269 @@
+{
+  "name": "Lead triage (Sonrisa Dental)",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Website form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sonrisa-leads",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Classify lead",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "inputText": "=Name: {{ $json.body.name }}\nMessage: {{ $json.body.message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "hot"
+            },
+            {
+              "category": "warm"
+            },
+            {
+              "category": "cold"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3",
+      "name": "OpenAI model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        200,
+        200
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "c1",
+          "name": "OpenAI (clinic account)"
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Is it hot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.label }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5",
+      "name": "Draft reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        600,
+        -100
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "Your visit to Sonrisa Dental",
+        "message": "=Hi {{ $json.body.name }}, thanks for writing to Sonrisa Dental...",
+        "sendTo": "={{ $json.body.email }}"
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "c2",
+          "name": "Gmail reception@sonrisa"
+        }
+      }
+    },
+    {
+      "id": "6",
+      "name": "Log lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        600,
+        100
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "value": "1AbC"
+        },
+        "sheetName": {
+          "value": "Leads"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c3",
+          "name": "Google Sheets clinic"
+        }
+      }
+    },
+    {
+      "id": "7",
+      "name": "Notify reception",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        800,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/T000/B000/XXXX",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer xoxb-1234567890-abcdefghijklmnop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8",
+      "name": "Old test step",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        300
+      ],
+      "parameters": {},
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Website form": {
+      "main": [
+        [
+          {
+            "node": "Classify lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify lead",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify lead": {
+      "main": [
+        [
+          {
+            "node": "Is it hot?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it hot?": {
+      "main": [
+        [
+          {
+            "node": "Draft reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft reply": {
+      "main": [
+        [
+          {
+            "node": "Log lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log lead": {
+      "main": [
+        [
+          {
+            "node": "Notify reception",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Santiago"
+  },
+  "pinData": {
+    "Website form": [
+      {
+        "json": {
+          "body": {
+            "name": "Test",
+            "email": "test@example.com",
+            "message": "hi"
+          }
+        }
+      }
+    ]
+  },
+  "active": true
+}
