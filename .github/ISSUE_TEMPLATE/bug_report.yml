@@ -1,0 +1,29 @@
+name: Bug report
+description: Something clientready did wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and what you saw. Remove client names and data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: clientready version
+      placeholder: clientready --version
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+  - type: markdown
+    attributes:
+      value: Never paste a real workflow export without running `clientready redact` on it first.

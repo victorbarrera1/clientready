@@ -1,0 +1,20 @@
+name: Feature request
+description: An idea that would help you sell or deliver automation work
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What goes wrong with clients today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [triage, proposal, change orders, acceptance, handover, n8n analysis, other tools (Make, Zapier), other]
