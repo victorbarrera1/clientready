@@ -108,7 +108,7 @@ human_approval = "Reception reviews every draft and presses Send."
 rollback = "Turn the workflow off; leads keep arriving in the inbox."
 
 [acceptance]
-runner = "http"                       # or "command" = ["{python}", "script.py"]
+runner = "http"                       # or "command", plus command = ["{python}", "script.py"]
 url_env = "CLIENTREADY_WEBHOOK_URL"   # the URL stays out of the file
 header_env = { "X-Api-Key" = "CLIENTREADY_WEBHOOK_KEY" }
 runs = 3                              # run each case 3 times
