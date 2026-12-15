@@ -69,6 +69,16 @@ class EndToEndTest(unittest.TestCase):
         self.assertIn("60 h = $1.500.000 CLP", out)
         self.assertNotIn("e+", out)
 
+    def test_unknown_case_keeps_the_last_report(self):
+        run("init", str(self.dir), "--example")
+        os.chdir(self.dir)
+        self.assertEqual(run("accept", "-q")[0], 0)
+        report = (self.dir / "acceptance-report.json").read_text(encoding="utf-8")
+        code, _, err = run("accept", "--case", "typo")
+        self.assertEqual(code, 1)
+        self.assertIn("unknown case id: typo", err)
+        self.assertEqual((self.dir / "acceptance-report.json").read_text(encoding="utf-8"), report)
+
     def test_changed_workflow_is_flagged(self):
         run("init", str(self.dir), "--example")
         os.chdir(self.dir)

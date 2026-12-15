@@ -58,6 +58,11 @@ class CommandRunnerTest(TempProject):
         self.assertEqual((result.passed_runs, result.runs), (2, 3))
         self.assertTrue(result.passed)
 
+    def test_unknown_case_id_is_an_error(self):
+        with self.assertRaises(accept.RunnerError) as caught:
+            accept.run(load(self.toml), only=["emergency", "typo"])
+        self.assertIn("typo", str(caught.exception))
+
     def test_crash_and_timeout(self):
         (self.dir / "boom.py").write_text("import sys\nsys.exit('model quota exceeded')\n", encoding="utf-8")
         self.edit('command = ["{python}", "fake_workflow.py"]', 'command = ["{python}", "boom.py"]')

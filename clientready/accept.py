@@ -150,6 +150,10 @@ def run(engagement: Engagement, only: list[str] | None = None, progress=None) ->
     if runner not in ("command", "http"):
         raise RunnerError("set [acceptance] runner to 'command' or 'http' in engagement.toml")
     call = _call_command if runner == "command" else _call_http
+    if only:
+        unknown = [name for name in only if name not in {case.id for case in engagement.cases}]
+        if unknown:
+            raise RunnerError("unknown case id: " + ", ".join(unknown))
     runs = int(config.get("runs", 1))
     min_rate = float(config.get("min_pass_rate", 1.0))
     results = []

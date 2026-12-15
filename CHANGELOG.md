@@ -8,6 +8,7 @@ All notable changes to this project are written here. The format follows [Keep a
 
 - `change` prints the total with the currency format (`$1.500.000 CLP`) instead of scientific notation for large amounts.
 - Amounts with decimals in CLP, COP and ARS use a decimal comma (`$62.502,50 CLP`).
+- `accept --case` with an unknown case id now stops with an error, instead of saving an empty report marked as passed over the last one.
 
 ## [0.1.0] - 2026-12-15
 
