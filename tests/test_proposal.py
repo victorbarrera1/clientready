@@ -25,6 +25,7 @@ class ProposalTest(TempProject):
 
     def test_money(self):
         self.assertEqual(money(1500000, "CLP"), "$1.500.000 CLP")
+        self.assertEqual(money(62502.5, "CLP"), "$62.502,50 CLP")
         self.assertEqual(money(12.5, "USD"), "12.50 USD")
         self.assertEqual(money(1200, "EUR"), "1,200 EUR")
 

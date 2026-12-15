@@ -57,6 +57,18 @@ class EndToEndTest(unittest.TestCase):
         self.assertNotIn("pinData", shipped)
         self.assertNotIn("xoxb-", text)
 
+    def test_change_total_uses_money_format(self):
+        run("init", str(self.dir), "--example")
+        os.chdir(self.dir)
+        toml = self.dir / "engagement.toml"
+        text = toml.read_text(encoding="utf-8")
+        text = text.replace('currency = "USD"', 'currency = "CLP"').replace("hourly_rate = 45", "hourly_rate = 25000")
+        toml.write_text(text, encoding="utf-8")
+        code, out, _ = run("change", "Connect it to the ERP", "--hours", "60")
+        self.assertEqual(code, 0)
+        self.assertIn("60 h = $1.500.000 CLP", out)
+        self.assertNotIn("e+", out)
+
     def test_changed_workflow_is_flagged(self):
         run("init", str(self.dir), "--example")
         os.chdir(self.dir)

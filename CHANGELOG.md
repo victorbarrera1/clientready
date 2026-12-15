@@ -4,6 +4,11 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Fixed
+
+- `change` prints the total with the currency format (`$1.500.000 CLP`) instead of scientific notation for large amounts.
+- Amounts with decimals in CLP, COP and ARS use a decimal comma (`$62.502,50 CLP`).
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

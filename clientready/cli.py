@@ -11,6 +11,7 @@ from pathlib import Path
 from clientready import __version__, accept, changes, handover, n8n, proposal, triage
 from clientready.ai import AIError, payload, summarize
 from clientready.engagement import EngagementError, load
+from clientready.i18n import money
 from clientready.redact import redact
 from clientready.templates import BLANK
 
@@ -69,7 +70,7 @@ def cmd_change(args) -> int:
     _write(out, text)
     labels = {"out": "listed as NOT included", "in": "may already be included", "new": "new request"}
     rate = float(engagement.section("changes").get("hourly_rate", 0))
-    print(f"Wrote {out}: {labels[found.kind]}, {args.hours:g} h = {rate * args.hours:g} {engagement.currency}")
+    print(f"Wrote {out}: {labels[found.kind]}, {args.hours:g} h = {money(rate * args.hours, engagement.currency)}")
     if found.match:
         print(f"  matched: {found.match}")
     return 0
