@@ -184,6 +184,6 @@ def money(amount: float, currency: str) -> str:
     else:
         number = f"{amount:,.2f}"
     if currency in ("CLP", "COP", "ARS"):
-        number = number.replace(",", ".")
+        number = number.replace(",", "_").replace(".", ",").replace("_", ".")
         return f"${number} {currency}"
     return f"{number} {currency}"
