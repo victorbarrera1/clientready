@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clientready"
+dynamic = ["version"]
+description = "Scope, accept and hand over AI automations for clients: one file from proposal to sign-off."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Víctor Barrera" }]
+keywords = ["n8n", "automation", "freelance", "ai", "handover", "acceptance-testing", "proposal"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Topic :: Office/Business",
+]
+
+[project.urls]
+Homepage = "https://github.com/victorbarrera1/clientready"
+Issues = "https://github.com/victorbarrera1/clientready/issues"
+
+[project.scripts]
+clientready = "clientready.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "clientready.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["clientready*"]
+
+[tool.setuptools.package-data]
+clientready = ["examples/lead_triage/*"]
