@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+# outputs of a real engagement: keep client data out of the repo
+handover/
+changes/
+acceptance-report.*
+proposal.md
