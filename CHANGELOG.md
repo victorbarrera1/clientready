@@ -4,6 +4,8 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - `engagement.toml`: one file for scope, price, acceptance cases and handover notes, with validation that lists every problem at once.
@@ -15,3 +17,6 @@ All notable changes to this project are written here. The format follows [Keep a
 - `redact`: hides API keys, tokens, secret headers and Slack/Discord webhook URLs in exports.
 - Optional AI summary with Ollama or any OpenAI-compatible server, using your own key.
 - Example project (dental clinic lead triage) that runs offline.
+
+[Unreleased]: https://github.com/victorbarrera1/clientready/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/victorbarrera1/clientready/releases/tag/v0.1.0
